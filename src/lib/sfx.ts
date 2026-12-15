@@ -14,6 +14,18 @@ export function setSfxEnabled(on: boolean) {
   try { window.localStorage.setItem(KEY, on ? "on" : "off"); } catch { /* penyimpanan diblokir: abaikan */ }
   listeners.forEach((l) => l());
 }
+const VOL_KEY = "manabii:sfx-volume";
+/** Volume efek suara 0–1 (bawaan 0,8). */
+export function getSfxVolume(): number {
+  try {
+    const v = Number(window.localStorage.getItem(VOL_KEY));
+    return window.localStorage.getItem(VOL_KEY) === null || !Number.isFinite(v) ? 0.8 : Math.min(1, Math.max(0, v));
+  } catch { return 0.8; }
+}
+export function setSfxVolume(v: number) {
+  try { window.localStorage.setItem(VOL_KEY, String(Math.min(1, Math.max(0, v)))); } catch { /* abaikan */ }
+  listeners.forEach((l) => l());
+}
 export function subscribeSfx(cb: () => void) {
   listeners.add(cb);
   window.addEventListener("storage", cb);
@@ -40,7 +52,8 @@ if (typeof window !== "undefined") {
 interface Tone { freq: number; at?: number; dur?: number; type?: OscillatorType; gain?: number; to?: number }
 
 function play(tones: Tone[]) {
-  if (!isSfxEnabled()) return;
+  const volume = getSfxVolume();
+  if (!isSfxEnabled() || volume <= 0) return;
   const c = getAudioContext();
   if (!c) return;
   const t0 = c.currentTime;
@@ -51,7 +64,7 @@ function play(tones: Tone[]) {
     osc.frequency.setValueAtTime(freq, t0 + at);
     if (to) osc.frequency.exponentialRampToValueAtTime(to, t0 + at + dur);
     g.gain.setValueAtTime(0.0001, t0 + at);
-    g.gain.exponentialRampToValueAtTime(gain, t0 + at + 0.01);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, gain * volume), t0 + at + 0.01);
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + at + dur);
     osc.connect(g).connect(c.destination);
     osc.start(t0 + at);

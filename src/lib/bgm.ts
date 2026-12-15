@@ -16,6 +16,21 @@ export function setBgmEnabled(on: boolean) {
   try { window.localStorage.setItem(KEY, on ? "on" : "off"); } catch { /* penyimpanan diblokir: abaikan */ }
   listeners.forEach((l) => l());
 }
+const VOL_KEY = "manabii:bgm-volume";
+/** Volume musik latar 0–1 (bawaan 0,7). */
+export function getBgmVolume(): number {
+  try {
+    const raw = window.localStorage.getItem(VOL_KEY);
+    const v = Number(raw);
+    return raw === null || !Number.isFinite(v) ? 0.7 : Math.min(1, Math.max(0, v));
+  } catch { return 0.7; }
+}
+export function setBgmVolume(v: number) {
+  try { window.localStorage.setItem(VOL_KEY, String(Math.min(1, Math.max(0, v)))); } catch { /* abaikan */ }
+  const c = getAudioContext();
+  if (c && master && timer) master.gain.setTargetAtTime(MAX_VOLUME * getBgmVolume(), c.currentTime, 0.08);
+  listeners.forEach((l) => l());
+}
 export function subscribeBgm(cb: () => void) {
   listeners.add(cb);
   window.addEventListener("storage", cb);
@@ -82,7 +97,7 @@ export function startBgm() {
   if (!master) { master = c.createGain(); master.gain.value = 0; master.connect(c.destination); }
   master.gain.cancelScheduledValues(c.currentTime);
   master.gain.setValueAtTime(master.gain.value, c.currentTime);
-  master.gain.linearRampToValueAtTime(MAX_VOLUME, c.currentTime + 1.5);
+  master.gain.linearRampToValueAtTime(MAX_VOLUME * getBgmVolume(), c.currentTime + 1.5);
   nextTime = c.currentTime + 0.1;
   timer = setInterval(tick, 120);
 }

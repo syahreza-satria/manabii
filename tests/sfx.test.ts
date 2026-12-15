@@ -30,3 +30,27 @@ describe("sfx", () => {
     expect(() => sfx.complete()).not.toThrow();
   });
 });
+
+describe("volume", () => {
+  beforeEach(() => window.localStorage.clear());
+
+  it("efek suara: bawaan 0,8, disimpan, dan dibatasi 0–1", async () => {
+    const { getSfxVolume, setSfxVolume } = await import("@/lib/sfx");
+    expect(getSfxVolume()).toBe(0.8);
+    setSfxVolume(0.3);
+    expect(getSfxVolume()).toBe(0.3);
+    setSfxVolume(5);
+    expect(getSfxVolume()).toBe(1);
+    setSfxVolume(-1);
+    expect(getSfxVolume()).toBe(0);
+  });
+
+  it("musik: bawaan 0,7, disimpan, dan nilai rusak kembali ke bawaan", async () => {
+    const { getBgmVolume, setBgmVolume } = await import("@/lib/bgm");
+    expect(getBgmVolume()).toBe(0.7);
+    setBgmVolume(0.25);
+    expect(getBgmVolume()).toBe(0.25);
+    window.localStorage.setItem("manabii:bgm-volume", "abc");
+    expect(getBgmVolume()).toBe(0.7);
+  });
+});
