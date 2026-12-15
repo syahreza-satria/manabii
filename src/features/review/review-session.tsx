@@ -10,6 +10,7 @@ import { Progress } from "@/components/ui/progress";
 import { FlipCard } from "@/components/vocabulary/flip-card";
 import { Furigana } from "@/components/vocabulary/furigana";
 import { SpeakButton } from "@/components/vocabulary/speak-button";
+import { sfx } from "@/lib/sfx";
 import { finishReviewAction, gradeReviewAction } from "./actions";
 
 export interface ReviewCard {
@@ -31,6 +32,7 @@ export function ReviewSession({ cards }: { cards: ReviewCard[] }) {
   const [pending, start] = useTransition();
   const shownAt = useRef(0);
   const card = queue[0];
+  const flip = useCallback(() => { sfx.flip(); setFlipped((f) => !f); }, []);
 
   useEffect(() => { shownAt.current = Date.now(); }, [card?.itemId, queue.length]);
 
@@ -41,25 +43,26 @@ export function ReviewSession({ cards }: { cards: ReviewCard[] }) {
       const r = await gradeReviewAction({ itemType: card.itemType, itemId: card.itemId, grade: value, seconds: (Date.now() - shownAt.current) / 1000 });
       if (!r.ok) return setError(r.error);
       setXp((x) => x + r.xp);
+      if (value === 0) sfx.wrong(); else sfx.correct(combo + 1);
       setCombo((c) => (value === 0 ? 0 : c + 1));
       if (r.xp > 0) setGain((g) => ({ n: (g?.n ?? 0) + 1, xp: r.xp }));
       setQueue((q) => { const [head, ...rest] = q; return value === 0 ? [...rest.slice(0, 3), head, ...rest.slice(3)] : rest; });
       if (value !== 0) setDone((d) => d + 1);
       setFlipped(false);
     });
-  }, [card, flipped, pending]);
+  }, [card, flipped, pending, combo]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
-      if (e.key === " " && !(e.target as HTMLElement).closest("button, a, input")) { e.preventDefault(); setFlipped((f) => !f); }
+      if (e.key === " " && !(e.target as HTMLElement).closest("button, a, input")) { e.preventDefault(); flip(); }
       else if (/^[1-4]$/.test(e.key)) grade(Number(e.key) - 1);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [grade]);
+  }, [grade, flip]);
 
-  useEffect(() => { if (!card && done > 0) void finishReviewAction(); }, [card, done]);
+  useEffect(() => { if (!card && done > 0) { sfx.complete(); void finishReviewAction(); } }, [card, done]);
 
   if (!card) {
     return (
@@ -87,13 +90,13 @@ export function ReviewSession({ cards }: { cards: ReviewCard[] }) {
           <motion.span key={gain.n} aria-hidden="true" className="pointer-events-none absolute left-1/2 top-2 z-10 -translate-x-1/2 rounded-full bg-success px-3 py-1 text-sm font-extrabold text-foreground"
             initial={{ opacity: 1, y: 0 }} animate={reduce ? { opacity: 0 } : { opacity: 0, y: -48 }} transition={{ duration: 0.9 }}>+{gain.xp} XP</motion.span>
         ) : null}
-      <button type="button" onClick={() => setFlipped((f) => !f)} className="block w-full" aria-label={flipped ? "Kartu sisi belakang. Tekan untuk membalik" : "Kartu sisi depan. Tekan untuk melihat jawaban"}>
+      <button type="button" onClick={flip} className="block w-full" aria-label={flipped ? "Kartu sisi belakang. Tekan untuk membalik" : "Kartu sisi depan. Tekan untuk melihat jawaban"}>
         <FlipCard flipped={flipped}
           front={<p className="text-6xl font-bold">{card.reading ? <Furigana word={card.front} reading={card.reading} /> : <span lang="ja">{card.front}</span>}</p>}
           back={<div className="space-y-2"><p className="text-2xl font-bold">{card.back}</p>{card.detail ? <p lang="ja" className="text-muted-foreground">{card.detail}</p> : null}</div>} />
       </button>
       </motion.div>
-      <div className="flex justify-center gap-2"><SpeakButton text={card.speak} label="Putar suara" /><Button variant="outline" onClick={() => setFlipped((f) => !f)}>{flipped ? "Sembunyikan" : "Tampilkan jawaban"} <kbd className="rounded bg-muted px-1.5 text-xs">Space</kbd></Button></div>
+      <div className="flex justify-center gap-2"><SpeakButton text={card.speak} label="Putar suara" /><Button variant="outline" onClick={flip}>{flipped ? "Sembunyikan" : "Tampilkan jawaban"} <kbd className="rounded bg-muted px-1.5 text-xs">Space</kbd></Button></div>
       {error ? <p role="alert" className="text-center text-sm text-danger">{error}</p> : null}
       {flipped ? (
         <div className="grid grid-cols-4 gap-2" role="group" aria-label="Nilai ingatanmu">

@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { motion, useReducedMotion } from "motion/react";
 import { NO_VOICE_HINT, speak } from "@/lib/speech";
+import { sfx } from "@/lib/sfx";
 import { cn } from "@/lib/utils/cn";
 import { hasOptions, type Draft, type PlayerExercise } from "./types";
 
@@ -56,7 +57,7 @@ function Choice({ exercise, disabled, correctAnswer, onChange }: Props) {
           <motion.button key={o.id} type="button" role="radio" aria-checked={isSel} disabled={disabled}
             initial={reduce ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: reduce ? 0 : i * 0.06, type: "spring", stiffness: 400, damping: 28 }}
             whileHover={reduce || disabled ? undefined : { y: -2 }} whileTap={reduce || disabled ? undefined : { scale: 0.97 }}
-            onClick={() => { setSelected(o.id); onChange({ option_id: o.id }); }}
+            onClick={() => { sfx.tap(); setSelected(o.id); onChange({ option_id: o.id }); }}
             className={cn("flex min-h-14 items-center gap-3 rounded-2xl border-2 bg-card px-4 py-3 text-left font-semibold transition-all",
               !graded && (isSel ? "border-primary bg-sakura/50" : "hover:border-primary/60"),
               graded && isRight && "border-success bg-success/30",
@@ -86,7 +87,7 @@ function TextAnswer({ disabled, onChange, onSubmit }: Props) {
 function Arrange({ exercise, disabled, onChange }: Props) {
   const tokens = exercise.tokens!;
   const [chosen, setChosen] = useState<number[]>([]);
-  const update = (next: number[]) => { setChosen(next); onChange(next.length === tokens.length ? { order: next.map((i) => tokens[i]) } : null); };
+  const update = (next: number[]) => { sfx.tap(); setChosen(next); onChange(next.length === tokens.length ? { order: next.map((i) => tokens[i]) } : null); };
   return (
     <div className="space-y-4">
       <div aria-label="Kalimatmu" className="flex min-h-16 flex-wrap items-center gap-2 rounded-2xl border-2 border-dashed p-3">
@@ -112,7 +113,7 @@ function Match({ exercise, disabled, onChange }: Props) {
   const [active, setActive] = useState<string | null>(null);
   const [pairs, setPairs] = useState<Record<string, string>>({});
   const paired = useMemo(() => new Set(Object.values(pairs)), [pairs]);
-  const commit = (next: Record<string, string>) => { setPairs(next); onChange(Object.keys(next).length === left.length ? { pairs: next } : null); };
+  const commit = (next: Record<string, string>) => { sfx.tap(); setPairs(next); onChange(Object.keys(next).length === left.length ? { pairs: next } : null); };
   return (
     <div className="grid grid-cols-2 gap-4">
       <div className="space-y-2" aria-label="Kiri">

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { ComboBadge, Confetti, CountUp, Stars, starsFor } from "@/components/exercises/celebration";
 import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
+import { sfx } from "@/lib/sfx";
 import { speak } from "@/lib/speech";
 import { cn } from "@/lib/utils/cn";
 import type { Kana } from "@/types/db";
@@ -93,11 +94,11 @@ function Quiz({ kana }: { kana: Kana[] }) {
             transition={picked ? { duration: 0.35 } : { delay: reduce ? 0 : idx * 0.05, type: "spring", stiffness: 420, damping: 26 }}
             whileTap={reduce || picked ? undefined : { scale: 0.96 }}>
             <Button variant="outline" size="lg" disabled={picked !== null} className={cn("w-full", picked && o === q.k.romaji && "border-success bg-success/30", picked === o && o !== q.k.romaji && "border-danger bg-danger/10")}
-              onClick={() => { setPicked(o); if (o === q.k.romaji) { setScore((s) => s + 1); setCombo((c) => c + 1); } else setCombo(0); }}>{o}</Button>
+              onClick={() => { setPicked(o); if (o === q.k.romaji) { sfx.correct(combo + 1); setScore((s) => s + 1); setCombo((c) => c + 1); } else { sfx.wrong(); setCombo(0); } }}>{o}</Button>
           </motion.div>
         ))}
       </div>
-      {picked ? <Button onClick={() => { setI(i + 1); setPicked(null); }}>{i + 1 === questions.length ? "Lihat skor" : "Lanjut"}</Button> : null}
+      {picked ? <Button onClick={() => { if (i + 1 === questions.length) { if (score / questions.length >= 0.6) sfx.complete(); else sfx.fail(); } else sfx.tap(); setI(i + 1); setPicked(null); }}>{i + 1 === questions.length ? "Lihat skor" : "Lanjut"}</Button> : null}
     </Card>
   );
 }
@@ -118,7 +119,7 @@ function Match({ kana }: { kana: Kana[] }) {
       <Progress value={(done.size / pairs.length) * 100} aria-label={`${done.size} dari ${pairs.length} pasangan cocok`} />
       <div className="grid grid-cols-2 gap-6">
         <div className="space-y-2">{pairs.map((p) => (
-          <motion.button key={p.id} type="button" lang="ja" disabled={done.has(p.romaji)} aria-pressed={active === p.romaji} onClick={() => setActive(p.romaji)}
+          <motion.button key={p.id} type="button" lang="ja" disabled={done.has(p.romaji)} aria-pressed={active === p.romaji} onClick={() => { sfx.tap(); setActive(p.romaji); }}
             animate={reduce ? undefined : done.has(p.romaji) ? { scale: [1, 1.15, 1] } : { scale: active === p.romaji ? 1.05 : 1 }}
             whileTap={reduce ? undefined : { scale: 0.95 }}
             className={cn("w-full rounded-2xl border-2 py-3 text-3xl font-bold", active === p.romaji && "border-primary bg-sakura/50", done.has(p.romaji) && "border-success bg-success/20 opacity-60")}>{p.char}</motion.button>))}</div>
@@ -126,7 +127,7 @@ function Match({ kana }: { kana: Kana[] }) {
           <motion.button key={r} type="button" disabled={done.has(r) || !active}
             animate={reduce ? undefined : wrong === r ? { x: SHAKE.x } : done.has(r) ? { scale: [1, 1.15, 1] } : { x: 0, scale: 1 }}
             transition={{ duration: 0.35 }}
-            onClick={() => { if (r === active) { setDone(new Set(done).add(r)); } else { setMiss((m) => m + 1); setWrong(r); window.setTimeout(() => setWrong(null), 400); } setActive(null); }}
+            onClick={() => { if (r === active) { if (done.size + 1 === pairs.length) sfx.complete(); else sfx.correct(done.size + 1); setDone(new Set(done).add(r)); } else { sfx.wrong(); setMiss((m) => m + 1); setWrong(r); window.setTimeout(() => setWrong(null), 400); } setActive(null); }}
             className="w-full rounded-2xl border-2 bg-card py-4 text-lg font-semibold disabled:opacity-50">{r}</motion.button>))}</div>
       </div>
       <p role="status" className="text-center text-sm">{finished ? `Selesai! Salah ${miss} kali.` : `Cocok ${done.size}/${pairs.length} · salah ${miss}`}</p>

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { SpeakButton } from "@/components/vocabulary/speak-button";
 import { addToReviewAction } from "@/features/vocabulary/actions";
+import { sfx } from "@/lib/sfx";
 import { cn } from "@/lib/utils/cn";
 import type { Kanji } from "@/types/db";
 import { StrokeOrder } from "./stroke-order";
@@ -20,7 +21,7 @@ export function KanjiBrowser({ kanji }: { kanji: Kanji[] }) {
       <ul className="grid grid-cols-5 content-start gap-2 sm:grid-cols-8 lg:grid-cols-6" aria-label="Daftar kanji">
         {kanji.map((k, idx) => (
           <motion.li key={k.id} initial={reduce ? false : { opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: reduce ? 0 : Math.min(idx, 24) * 0.015, type: "spring", stiffness: 400, damping: 24 }}>
-            <motion.button type="button" lang="ja" aria-pressed={sel.id === k.id} whileHover={reduce ? undefined : { scale: 1.08 }} whileTap={reduce ? undefined : { scale: 0.92 }} onClick={() => { setSel(k); setNote(null); }}
+            <motion.button type="button" lang="ja" aria-pressed={sel.id === k.id} whileHover={reduce ? undefined : { scale: 1.08 }} whileTap={reduce ? undefined : { scale: 0.92 }} onClick={() => { sfx.tap(); setSel(k); setNote(null); }}
               className={cn("aspect-square w-full rounded-2xl border-2 bg-card text-2xl font-bold transition-colors", sel.id === k.id ? "border-primary bg-sakura/50" : "hover:border-primary/60")}>{k.char}</motion.button>
           </motion.li>
         ))}
@@ -47,7 +48,7 @@ export function KanjiBrowser({ kanji }: { kanji: Kanji[] }) {
             ))}
           </ul>
         </div>
-        <Button size="sm" variant="outline" onClick={() => start(async () => { const r = await addToReviewAction("kanji", [sel.id]); setNote(r.ok ? (r.added ? "Ditambahkan ke review." : "Sudah ada di review.") : (r.error ?? "Gagal.")); })}><Plus /> Tambah ke review</Button>
+        <Button size="sm" variant="outline" onClick={() => start(async () => { const r = await addToReviewAction("kanji", [sel.id]); if (r.ok) sfx.correct(); setNote(r.ok ? (r.added ? "Ditambahkan ke review." : "Sudah ada di review.") : (r.error ?? "Gagal.")); })}><Plus /> Tambah ke review</Button>
         {note ? <p role="status" className="text-xs text-muted-foreground">{note}</p> : null}
       </Card>
     </div>

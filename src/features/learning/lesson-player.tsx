@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
+import { sfx } from "@/lib/sfx";
 import { formatDuration } from "@/lib/utils/date";
 import type { AnswerResult, LessonResult } from "@/types/db";
 import { finishAttemptAction, startAttemptAction, submitAnswerAction } from "./actions";
@@ -42,7 +43,7 @@ export function LessonPlayer({ lesson, exercises }: { lesson: LessonInfo; exerci
 
   const finish = useCallback(async (id: string) => {
     const res = await finishAttemptAction(id, (Date.now() - startedAt.current) / 1000);
-    if (res.ok) { setSummary(res.data); setPhase("done"); } else setError(res.error);
+    if (res.ok) { setSummary(res.data); setPhase("done"); if (res.data.passed) sfx.complete(); else sfx.fail(); } else setError(res.error);
   }, []);
 
   // Ujian tiruan: waktu habis → soal yang belum dijawab dihitung salah, lalu selesai otomatis.
@@ -83,6 +84,7 @@ export function LessonPlayer({ lesson, exercises }: { lesson: LessonInfo; exerci
     const res = await submitAnswerAction(attemptId, exercise.id, draft);
     if (!res.ok) return setError(res.error);
     setResult(res.data);
+    if (res.data.is_correct) sfx.correct(combo + 1); else sfx.wrong();
     setLog((l) => [...l, { exercise, result: res.data }]);
   });
 

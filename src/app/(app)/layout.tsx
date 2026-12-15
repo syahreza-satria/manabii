@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Flame, Zap } from "lucide-react";
 import { AppNav } from "@/components/layout/app-nav";
 import { Logo } from "@/components/layout/logo";
+import { SoundToggle } from "@/components/layout/sound-toggle";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { logoutAction } from "@/features/auth/actions";
@@ -23,6 +24,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <div className="ml-auto flex items-center gap-2 text-sm font-bold">
             <span className="inline-flex items-center gap-1 rounded-full bg-sakura px-3 py-1.5 text-sakura-foreground" title="Streak harian"><Flame className="size-4" aria-hidden="true" /><span className="sr-only">Streak:</span>{profile.current_streak}</span>
             <span className="inline-flex items-center gap-1 rounded-full bg-muted px-3 py-1.5" title="Total XP"><Zap className="size-4 text-brand" aria-hidden="true" />{profile.total_xp.toLocaleString("id-ID")}<span className="sr-only"> XP</span></span>
+            <SoundToggle />
             <ThemeToggle />
             <Link href="/settings" className="hidden size-9 place-items-center rounded-full bg-primary text-primary-foreground sm:grid" aria-label={`Profil ${profile.display_name}`}>{profile.display_name.slice(0, 1).toUpperCase()}</Link>
           </div>
