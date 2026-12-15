@@ -3,7 +3,9 @@ import { useMemo, useState } from "react";
 import { Volume2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { speak } from "@/lib/speech";
+import { motion, useReducedMotion } from "motion/react";
+import { NO_VOICE_HINT, speak } from "@/lib/speech";
+import { sfx } from "@/lib/sfx";
 import { cn } from "@/lib/utils/cn";
 import { hasOptions, type Draft, type PlayerExercise } from "./types";
 
@@ -22,6 +24,7 @@ const TYPE_LABEL: Record<PlayerExercise["type"], string> = {
 };
 
 function Prompt({ exercise }: { exercise: PlayerExercise }) {
+  const [noVoice, setNoVoice] = useState(false);
   const passage = exercise.type === "reading_comprehension";
   return (
     <div className="space-y-4">
@@ -31,8 +34,9 @@ function Prompt({ exercise }: { exercise: PlayerExercise }) {
         <p lang="ja" className={cn("rounded-2xl bg-muted p-5 text-center", passage ? "text-left text-lg leading-loose" : "font-serif-jp text-5xl leading-tight")}>{exercise.prompt_ja}</p>
       ) : null}
       {exercise.type === "listening" && exercise.audio_text ? (
-        <div className="flex justify-center">
-          <Button type="button" size="lg" variant="secondary" onClick={() => speak(exercise.audio_text!)} aria-label="Putar audio soal"><Volume2 /> Putar audio</Button>
+        <div className="flex flex-col items-center gap-2">
+          <Button type="button" size="lg" variant="secondary" onClick={() => { setNoVoice(false); speak(exercise.audio_text!, 0.9, () => setNoVoice(true)); }} aria-label="Putar audio soal"><Volume2 /> Putar audio</Button>
+          {noVoice ? <p role="status" className="text-center text-sm text-muted-foreground">{NO_VOICE_HINT}</p> : null}
         </div>
       ) : null}
     </div>
@@ -40,6 +44,7 @@ function Prompt({ exercise }: { exercise: PlayerExercise }) {
 }
 
 function Choice({ exercise, disabled, correctAnswer, onChange }: Props) {
+  const reduce = useReducedMotion();
   const [selected, setSelected] = useState<string | null>(null);
   const correctLabels = (correctAnswer ?? "").split(" / ");
   return (
@@ -49,15 +54,17 @@ function Choice({ exercise, disabled, correctAnswer, onChange }: Props) {
         const graded = disabled && correctAnswer != null;
         const isRight = graded && correctLabels.includes(o.label);
         return (
-          <button key={o.id} type="button" role="radio" aria-checked={isSel} disabled={disabled}
-            onClick={() => { setSelected(o.id); onChange({ option_id: o.id }); }}
+          <motion.button key={o.id} type="button" role="radio" aria-checked={isSel} disabled={disabled}
+            initial={reduce ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: reduce ? 0 : i * 0.06, type: "spring", stiffness: 400, damping: 28 }}
+            whileHover={reduce || disabled ? undefined : { y: -2 }} whileTap={reduce || disabled ? undefined : { scale: 0.97 }}
+            onClick={() => { sfx.tap(); setSelected(o.id); onChange({ option_id: o.id }); }}
             className={cn("flex min-h-14 items-center gap-3 rounded-2xl border-2 bg-card px-4 py-3 text-left font-semibold transition-all",
               !graded && (isSel ? "border-primary bg-sakura/50" : "hover:border-primary/60"),
               graded && isRight && "border-success bg-success/30",
               graded && isSel && !isRight && "border-danger bg-danger/10")}>
             <span className="grid size-7 shrink-0 place-items-center rounded-full bg-muted text-xs">{i + 1}</span>
             <span lang={/[぀-ヿ一-鿿]/.test(o.label) ? "ja" : undefined}>{o.label}</span>
-          </button>
+          </motion.button>
         );
       })}
     </div>
@@ -80,7 +87,7 @@ function TextAnswer({ disabled, onChange, onSubmit }: Props) {
 function Arrange({ exercise, disabled, onChange }: Props) {
   const tokens = exercise.tokens!;
   const [chosen, setChosen] = useState<number[]>([]);
-  const update = (next: number[]) => { setChosen(next); onChange(next.length === tokens.length ? { order: next.map((i) => tokens[i]) } : null); };
+  const update = (next: number[]) => { sfx.tap(); setChosen(next); onChange(next.length === tokens.length ? { order: next.map((i) => tokens[i]) } : null); };
   return (
     <div className="space-y-4">
       <div aria-label="Kalimatmu" className="flex min-h-16 flex-wrap items-center gap-2 rounded-2xl border-2 border-dashed p-3">
@@ -106,7 +113,7 @@ function Match({ exercise, disabled, onChange }: Props) {
   const [active, setActive] = useState<string | null>(null);
   const [pairs, setPairs] = useState<Record<string, string>>({});
   const paired = useMemo(() => new Set(Object.values(pairs)), [pairs]);
-  const commit = (next: Record<string, string>) => { setPairs(next); onChange(Object.keys(next).length === left.length ? { pairs: next } : null); };
+  const commit = (next: Record<string, string>) => { sfx.tap(); setPairs(next); onChange(Object.keys(next).length === left.length ? { pairs: next } : null); };
   return (
     <div className="grid grid-cols-2 gap-4">
       <div className="space-y-2" aria-label="Kiri">

@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { useForm, type Resolver } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { SoundSetting } from "@/components/layout/sound-setting";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { DAILY_GOALS, PROFICIENCY_LEVELS } from "@/lib/constants/site";
@@ -65,6 +66,8 @@ export function SettingsForm({ profile }: { profile: Profile }) {
         {msg ? <p role="status" className={`rounded-xl p-3 text-sm ${msg.ok ? "bg-success/30" : "bg-danger/10 text-danger"}`}>{msg.text}</p> : null}
         <Button type="submit" disabled={pending}>{pending ? "Menyimpan…" : "Simpan pengaturan"}</Button>
       </form>
+
+      <SoundSetting />
 
       <Card className="flex flex-wrap items-center justify-between gap-3 p-5">
         <div><p className="font-bold">Akun</p><p className="text-sm text-muted-foreground">Penghapusan akun: hubungi pengelola layanan (belum ada penghapusan mandiri).</p></div>

@@ -7,8 +7,8 @@ import { speak } from "@/lib/speech";
 export function SpeakButton({ text, label = "Putar suara" }: { text: string; label?: string }) {
   const [unsupported, setUnsupported] = useState(false);
   return (
-    <Button type="button" variant="ghost" size="icon" aria-label={unsupported ? "Suara tidak didukung di browser ini" : label} title={unsupported ? "Suara tidak didukung di browser ini" : label}
-      onClick={() => setUnsupported(!speak(text))} disabled={unsupported}>
+    <Button type="button" variant="ghost" size="icon" aria-label={unsupported ? "Suara Jepang tidak tersedia di browser ini" : label} title={unsupported ? "Suara Jepang tidak tersedia di browser ini" : label}
+      onClick={() => setUnsupported(!speak(text, 0.9, () => setUnsupported(true)))} disabled={unsupported}>
       <Volume2 />
     </Button>
   );
