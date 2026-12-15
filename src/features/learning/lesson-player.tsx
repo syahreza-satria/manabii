@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { CheckCircle2, Clock, Trophy, XCircle } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
+import { Confetti, ComboBadge, CountUp, Stars, starsFor } from "@/components/exercises/celebration";
 import { ExerciseView } from "@/components/exercises/exercise-view";
 import type { Draft, PlayerExercise } from "@/components/exercises/types";
 import { Badge } from "@/components/ui/badge";
@@ -36,6 +37,8 @@ export function LessonPlayer({ lesson, exercises }: { lesson: LessonInfo; exerci
   const [remaining, setRemaining] = useState(lesson.time_limit_seconds ?? 0);
   const finishing = useRef(false);
   const exercise = exercises[index];
+  let combo = 0;
+  for (let i = log.length - 1; i >= 0 && log[i].result.is_correct; i--) combo++;
 
   const finish = useCallback(async (id: string) => {
     const res = await finishAttemptAction(id, (Date.now() - startedAt.current) / 1000);
@@ -116,13 +119,17 @@ export function LessonPlayer({ lesson, exercises }: { lesson: LessonInfo; exerci
     const wrong = log.filter((l) => !l.result.is_correct);
     return (
       <div className="mx-auto max-w-2xl space-y-6">
+        {summary.passed ? <Confetti /> : null}
         <Card className="space-y-5 p-8 text-center">
-          <Trophy className="mx-auto size-14 text-brand" aria-hidden="true" />
+          <motion.div initial={reduce ? false : { scale: 0, rotate: -20 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: "spring", stiffness: 200, damping: 10 }}>
+            <Trophy className="mx-auto size-14 text-brand" aria-hidden="true" />
+          </motion.div>
+          <Stars earned={starsFor(summary.accuracy, summary.passed)} />
           <h1 className="text-3xl font-extrabold">{summary.passed ? "Pelajaran selesai！" : "Belum lulus, coba lagi！"}</h1>
           <p className="text-muted-foreground">{summary.passed ? (summary.first_completion ? "Kerja bagus! XP sudah ditambahkan." : "Kamu sudah pernah menyelesaikan ini, jadi tidak ada XP tambahan.") : "Butuh akurasi minimal 60% untuk lulus."}</p>
           <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {[["XP diperoleh", `+${summary.xp}`], ["Akurasi", `${Math.round(summary.accuracy)}%`], ["Benar / salah", `${summary.correct} / ${summary.total - summary.correct}`], ["Waktu", formatDuration(summary.seconds)]].map(([k, v]) => (
-              <div key={k} className="rounded-2xl bg-muted p-3"><dd className="text-2xl font-extrabold">{v}</dd><dt className="text-xs text-muted-foreground">{k}</dt></div>
+            {[{ k: "XP diperoleh", v: <CountUp to={summary.xp} prefix="+" /> }, { k: "Akurasi", v: <CountUp to={Math.round(summary.accuracy)} suffix="%" /> }, { k: "Benar / salah", v: `${summary.correct} / ${summary.total - summary.correct}` }, { k: "Waktu", v: formatDuration(summary.seconds) }].map(({ k, v }, i) => (
+              <motion.div key={k} initial={reduce ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: reduce ? 0 : 0.6 + i * 0.12 }} className="rounded-2xl bg-muted p-3"><dd className="text-2xl font-extrabold">{v}</dd><dt className="text-xs text-muted-foreground">{k}</dt></motion.div>
             ))}
           </dl>
           {summary.achievements.length ? <p className="rounded-2xl bg-sakura p-3 font-semibold text-sakura-foreground">Pencapaian baru: {summary.achievements.join(", ")}</p> : null}
@@ -150,33 +157,39 @@ export function LessonPlayer({ lesson, exercises }: { lesson: LessonInfo; exerci
     );
   }
 
-  const progress = (index / exercises.length) * 100;
+  const progress = ((index + (result ? 1 : 0)) / exercises.length) * 100;
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <div className="flex items-center gap-4">
         <Button asChild variant="ghost" size="sm"><Link href={`/learn/${lesson.courseSlug}`} aria-label="Keluar dari pelajaran">✕</Link></Button>
         <Progress value={progress} className="flex-1" aria-label={`Soal ${index + 1} dari ${exercises.length}`} />
         <span className="text-sm font-semibold tabular-nums">{index + 1}/{exercises.length}</span>
+        <ComboBadge combo={combo} />
         {lesson.time_limit_seconds ? <span className={`inline-flex items-center gap-1 text-sm font-bold tabular-nums ${remaining < 60 ? "text-danger" : ""}`} role="timer"><Clock className="size-4" aria-hidden="true" />{clock(remaining)}</span> : null}
       </div>
 
       <motion.div key={exercise.id} initial={reduce ? false : { opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.25 }}>
+        <motion.div
+          animate={reduce || !result ? { x: 0, scale: 1 } : result.is_correct ? { scale: [1, 1.025, 1] } : { x: [0, -10, 10, -8, 8, -4, 4, 0] }}
+          transition={{ duration: result?.is_correct ? 0.3 : 0.45 }}>
         <Card className="p-6 sm:p-8">
           <ExerciseView key={exercise.id} exercise={exercise} disabled={!!result || pending} correctAnswer={result?.correct_answer} onChange={setDraft} onSubmit={check} />
         </Card>
+        </motion.div>
       </motion.div>
 
       {error ? <p role="alert" className="text-sm text-danger">{error}</p> : null}
 
       {result ? (
-        <div role="status" aria-live="polite" className={`rounded-3xl p-5 ${result.is_correct ? "bg-success/40" : "bg-danger/10"}`}>
+        <motion.div role="status" aria-live="polite" initial={reduce ? false : { opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ type: "spring", stiffness: 380, damping: 26 }}
+          className={`rounded-3xl p-5 ${result.is_correct ? "bg-success/40" : "bg-danger/10"}`}>
           <p className="flex items-center gap-2 text-lg font-extrabold">
-            {result.is_correct ? <><CheckCircle2 className="size-6" aria-hidden="true" /> Benar！</> : <><XCircle className="size-6 text-danger" aria-hidden="true" /> Kurang tepat</>}
+            {result.is_correct ? <><motion.span initial={reduce ? false : { scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 500, damping: 12 }}><CheckCircle2 className="size-6" aria-hidden="true" /></motion.span> {combo >= 3 ? `Benar beruntun ×${combo}！` : "Benar！"}</> : <><XCircle className="size-6 text-danger" aria-hidden="true" /> Kurang tepat</>}
           </p>
           {!result.is_correct && result.correct_answer ? <p className="mt-1">Jawaban benar: <strong lang="ja">{result.correct_answer}</strong></p> : null}
           {result.explanation ? <p className="mt-1 text-sm">{result.explanation}</p> : null}
           <Button className="mt-4 w-full" size="lg" onClick={next} disabled={pending} autoFocus>{index + 1 === exercises.length ? "Lihat hasil" : "Lanjut"}</Button>
-        </div>
+        </motion.div>
       ) : (
         <Button className="w-full" size="lg" disabled={!draft || pending} onClick={check}>{pending ? "Memeriksa…" : "Periksa"}</Button>
       )}

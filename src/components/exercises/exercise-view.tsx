@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { Volume2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { motion, useReducedMotion } from "motion/react";
 import { NO_VOICE_HINT, speak } from "@/lib/speech";
 import { cn } from "@/lib/utils/cn";
 import { hasOptions, type Draft, type PlayerExercise } from "./types";
@@ -42,6 +43,7 @@ function Prompt({ exercise }: { exercise: PlayerExercise }) {
 }
 
 function Choice({ exercise, disabled, correctAnswer, onChange }: Props) {
+  const reduce = useReducedMotion();
   const [selected, setSelected] = useState<string | null>(null);
   const correctLabels = (correctAnswer ?? "").split(" / ");
   return (
@@ -51,7 +53,9 @@ function Choice({ exercise, disabled, correctAnswer, onChange }: Props) {
         const graded = disabled && correctAnswer != null;
         const isRight = graded && correctLabels.includes(o.label);
         return (
-          <button key={o.id} type="button" role="radio" aria-checked={isSel} disabled={disabled}
+          <motion.button key={o.id} type="button" role="radio" aria-checked={isSel} disabled={disabled}
+            initial={reduce ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: reduce ? 0 : i * 0.06, type: "spring", stiffness: 400, damping: 28 }}
+            whileHover={reduce || disabled ? undefined : { y: -2 }} whileTap={reduce || disabled ? undefined : { scale: 0.97 }}
             onClick={() => { setSelected(o.id); onChange({ option_id: o.id }); }}
             className={cn("flex min-h-14 items-center gap-3 rounded-2xl border-2 bg-card px-4 py-3 text-left font-semibold transition-all",
               !graded && (isSel ? "border-primary bg-sakura/50" : "hover:border-primary/60"),
@@ -59,7 +63,7 @@ function Choice({ exercise, disabled, correctAnswer, onChange }: Props) {
               graded && isSel && !isRight && "border-danger bg-danger/10")}>
             <span className="grid size-7 shrink-0 place-items-center rounded-full bg-muted text-xs">{i + 1}</span>
             <span lang={/[぀-ヿ一-鿿]/.test(o.label) ? "ja" : undefined}>{o.label}</span>
-          </button>
+          </motion.button>
         );
       })}
     </div>
