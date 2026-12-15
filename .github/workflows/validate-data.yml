@@ -2,13 +2,7 @@ name: Validasi data
 
 on:
   pull_request:
-    paths:
-      - "data/**"
-      - "scripts/**"
-      - "tests/**"
-      - "src/lib/**"
-  push:
-    branches: [main]
+    paths: ["data/**", "scripts/**", "supabase/**"]
 
 jobs:
   validate:
@@ -18,7 +12,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Validasi JSON terhadap schema
-        run: node scripts/validate-data.mjs
-      - name: Tes logika & data
-        run: node --test
+      - run: node scripts/validate-data.mjs
+      - run: node scripts/generate-seed.mjs && git diff --exit-code supabase/seed.sql

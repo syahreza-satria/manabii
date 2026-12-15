@@ -9,3 +9,8 @@ Thumbs.db
 next-env.d.ts
 test-results/
 playwright-report/
+.env
+.env.local
+*.tsbuildinfo
+supabase/.temp/
+AGENTS.md
