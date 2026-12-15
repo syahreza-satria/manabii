@@ -21,7 +21,7 @@ export function subscribeSfx(cb: () => void) {
 }
 
 let ctx: AudioContext | null = null;
-function audio(): AudioContext | null {
+export function getAudioContext(): AudioContext | null {
   if (typeof window === "undefined") return null;
   const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!AC) return null;
@@ -32,7 +32,7 @@ function audio(): AudioContext | null {
 
 // Buka kunci AudioContext pada interaksi pertama agar suara pertama tidak terlewat.
 if (typeof window !== "undefined") {
-  const unlock = () => { audio(); window.removeEventListener("pointerdown", unlock); window.removeEventListener("keydown", unlock); };
+  const unlock = () => { getAudioContext(); window.removeEventListener("pointerdown", unlock); window.removeEventListener("keydown", unlock); };
   window.addEventListener("pointerdown", unlock, { once: true });
   window.addEventListener("keydown", unlock, { once: true });
 }
@@ -41,7 +41,7 @@ interface Tone { freq: number; at?: number; dur?: number; type?: OscillatorType;
 
 function play(tones: Tone[]) {
   if (!isSfxEnabled()) return;
-  const c = audio();
+  const c = getAudioContext();
   if (!c) return;
   const t0 = c.currentTime;
   for (const { freq, at = 0, dur = 0.15, type = "sine", gain = 0.12, to } of tones) {
