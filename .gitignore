@@ -13,3 +13,4 @@ playwright-report/
 .env.local
 *.tsbuildinfo
 supabase/.temp/
+AGENTS.md
