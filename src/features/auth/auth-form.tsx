@@ -23,7 +23,7 @@ export function AuthForm<T extends FieldValues>({
   const [state, setState] = useState<ActionState>({});
   const [pending, startTransition] = useTransition();
   const { register, handleSubmit, formState: { errors } } = useForm<T>({
-    resolver: zodResolver(schema as never) as Resolver<T>,
+    resolver: zodResolver(schema as never) as unknown as Resolver<T>,
     defaultValues: defaultValues as never,
   });
 

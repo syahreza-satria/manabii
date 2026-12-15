@@ -404,6 +404,15 @@ language sql stable security definer set search_path = public as $$
   select rnk, display_name, xp, me from ranked where rnk <= 20 or me order by rnk, display_name
 $$;
 
+-- Dipanggil setelah aksi yang tidak melewati pelajaran (mis. menandai kosakata dipelajari).
+create or replace function public.refresh_my_achievements() returns text[]
+language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then raise exception 'not authenticated' using errcode = '28000'; end if;
+  return public.check_achievements(auth.uid());
+end;
+$$;
+
 -- ---------------------------------------------------------------------------
 -- Hak eksekusi
 -- ---------------------------------------------------------------------------
@@ -415,5 +424,6 @@ grant execute on function
   public.finish_lesson_attempt(uuid, integer),
   public.add_to_review(public.item_type, uuid[]),
   public.grade_review(public.item_type, uuid, integer, integer),
-  public.get_leaderboard(text)
+  public.get_leaderboard(text),
+  public.refresh_my_achievements()
 to authenticated;

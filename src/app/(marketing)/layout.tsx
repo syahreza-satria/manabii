@@ -14,9 +14,9 @@ export default async function MarketingLayout({ children }: { children: React.Re
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
           <Logo />
           <nav aria-label="Utama" className="hidden items-center gap-6 text-sm font-semibold md:flex">
-            <a href="/#features" className="hover:text-primary">Fitur</a>
-            <a href="/#path" className="hover:text-primary">Jalur belajar</a>
-            <a href="/#how" className="hover:text-primary">Cara kerja</a>
+            <Link href="/#features" className="hover:text-primary">Fitur</Link>
+            <Link href="/#path" className="hover:text-primary">Jalur belajar</Link>
+            <Link href="/#how" className="hover:text-primary">Cara kerja</Link>
           </nav>
           <div className="flex items-center gap-2">
             <ThemeToggle />
@@ -41,8 +41,8 @@ export default async function MarketingLayout({ children }: { children: React.Re
           <div>
             <h2 className="mb-3 text-sm font-bold">Tentang Manabii</h2>
             <ul className="space-y-2 text-sm text-muted-foreground">
-              <li><a className="hover:text-foreground" href="/#features">Fitur</a></li>
-              <li><a className="hover:text-foreground" href="/#path">Jalur belajar</a></li>
+              <li><Link className="hover:text-foreground" href="/#features">Fitur</Link></li>
+              <li><Link className="hover:text-foreground" href="/#path">Jalur belajar</Link></li>
             </ul>
           </div>
           <div>

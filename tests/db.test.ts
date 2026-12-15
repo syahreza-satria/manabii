@@ -16,6 +16,13 @@ create schema auth;
 create table auth.users (id uuid primary key, email text, raw_user_meta_data jsonb default '{}');
 create function auth.uid() returns uuid language sql stable as $$
   select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+create schema storage;
+create table storage.buckets (id text primary key, name text, public boolean, file_size_limit int, allowed_mime_types text[]);
+create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text, name text);
+alter table storage.objects enable row level security;
+create function storage.foldername(name text) returns text[] language sql immutable as $$ select (string_to_array(name, '/'))[1:array_length(string_to_array(name, '/'), 1) - 1] $$;
+grant usage on schema storage to authenticated;
+grant insert, select on storage.objects to authenticated;
 grant usage on schema auth to anon, authenticated;
 grant execute on function auth.uid() to anon, authenticated;
 `;
@@ -82,6 +89,10 @@ describe("seed & profil", () => {
 });
 
 describe("RLS & kunci jawaban", () => {
+  it("avatar: hanya boleh menulis ke folder milik sendiri", async () => {
+    await as(ALICE, "insert into storage.objects (bucket_id, name) values ('avatars', $1)", [`${ALICE}/a.png`]);
+    await expect(as(ALICE, "insert into storage.objects (bucket_id, name) values ('avatars', $1)", [`${BOB}/a.png`])).rejects.toThrow(/row-level security/);
+  });
   it("kunci jawaban tidak terbaca klien", async () => {
     await expect(as(ALICE, "select answer_key from exercises limit 1")).rejects.toThrow(/permission denied/);
     await expect(as(ALICE, "select is_correct from exercise_options limit 1")).rejects.toThrow(/permission denied/);
@@ -215,6 +226,12 @@ describe("gamifikasi & review", () => {
     for (const l of lessons) await playLesson(BOB, l.id);
     const rows = await as<{ code: string }>(BOB, "select a.code from user_achievements ua join achievements a on a.id = ua.achievement_id");
     expect(rows.map((r) => r.code)).toContain("hiragana_master");
+  });
+  it("50 kata dipelajari membuka '50 Kata Pertama' lewat refresh_my_achievements", async () => {
+    await admin("insert into user_vocabulary_progress (user_id, vocabulary_id) select $1, id from vocabulary limit 50", [BOB]);
+    const [{ refresh_my_achievements: unlocked }] = await as<{ refresh_my_achievements: string[] }>(BOB, "select refresh_my_achievements()");
+    expect(unlocked).toContain("50 Kata Pertama");
+    expect((await as<{ refresh_my_achievements: string[] }>(BOB, "select refresh_my_achievements()"))[0].refresh_my_achievements).toEqual([]);
   });
   it("ujian tiruan JLPT membuka 'Ujian JLPT Pertama'", async () => {
     await playLesson(ALICE, await lessonId("jlpt-n5", "mock-exam-1"));
