@@ -8,11 +8,11 @@ export default defineConfig({
   fullyParallel: true,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [["github"], ["list"]] : "list",
-  use: { baseURL: `http://localhost:${PORT}/learn-japanese/`, trace: "retain-on-failure" },
+  use: { baseURL: `http://localhost:${PORT}/manabii/`, trace: "retain-on-failure" },
   // Menjalankan hasil `npm run build` (folder out/) di bawah basePath produksi.
   webServer: {
     command: `node scripts/preview-server.mjs ${PORT}`,
-    url: `http://localhost:${PORT}/learn-japanese/`,
+    url: `http://localhost:${PORT}/manabii/`,
     reuseExistingServer: !process.env.CI,
   },
   projects: [

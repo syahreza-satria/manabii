@@ -1,6 +1,6 @@
 /* Service worker Manabii: precache seluruh situs statis agar bisa dipakai offline.
    Daftar berkas dibuat saat build oleh scripts/postbuild-sw.mjs (sw-manifest.json). */
-const SCOPE = self.registration.scope; // mis. https://host/learn-japanese/
+const SCOPE = self.registration.scope; // mis. https://host/manabii/
 const PREFIX = "manabii-";
 
 self.addEventListener("install", (event) => {
@@ -19,9 +19,10 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
       const res = await fetch(new URL("sw-manifest.json", SCOPE), { cache: "no-store" }).catch(() => null);
-      const current = res ? `${PREFIX}${(await res.json()).version}` : null;
+      if (!res) return self.clients.claim(); // offline: jangan hapus cache apa pun
+      const current = `${PREFIX}${(await res.json()).version}`;
       for (const key of await caches.keys()) {
-        if (key.startsWith(PREFIX) && key !== current) await caches.delete(key);
+        if (key.startsWith(PREFIX) && key !== current && key !== `${PREFIX}runtime`) await caches.delete(key);
       }
       await self.clients.claim();
     })(),

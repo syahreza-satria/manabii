@@ -28,7 +28,7 @@ Target pengguna: pemula total (mahasiswa, karyawan persiapan JLPT N5, guru eksku
    - DILARANG: TypeScript, Tailwind, jQuery, Vue/Svelte, backend/server (route handler, API, SSR dinamis), database.
    - Situs harus selalu bisa diekspor statis ke `out/` dan di-host di GitHub Pages.
    - Library tambahan hanya jika benar-benar perlu; tanyakan dulu sebelum menambah.
-2. **Build step diperbolehkan** (`npm run build` → `out/`). Pengembangan lewat `npm run dev`. Hasil build memakai `basePath` `/learn-japanese` (hanya di produksi); untuk mengujinya secara lokal, salin `out/` ke folder bernama `learn-japanese` lalu sajikan folder induknya dengan `npx serve`.
+2. **Build step diperbolehkan** (`npm run build` → `out/`). Pengembangan lewat `npm run dev`. Hasil build memakai `basePath` `/manabii` (hanya di produksi); untuk mengujinya secara lokal, jalankan `npm start`.
 3. **Tanpa login di v1.** Jangan membuat sistem akun, auth, atau sinkron cloud (itu fitur v2).
 4. **Audio = TTS** lewat Web Speech API (`speechSynthesis`, voice `ja-JP`). Bila perangkat tidak punya voice Jepang, **cadangannya** memutar TTS online (endpoint tidak resmi Google Translate, `src/lib/tts.js`). Jangan menambahkan file audio MP3/OGG ke repo.
 5. **Teks UI berbahasa Indonesia.** Nama file, variabel, fungsi, dan komentar kode dalam bahasa Inggris.

@@ -217,16 +217,33 @@ function validateImport(payload) {
     throw new Error("Data kesalahan tidak valid.");
   }
   if (meta !== undefined && !isPlainObject(meta)) throw new Error("Data meta tidak valid.");
-  if (settings !== undefined && !isPlainObject(settings)) throw new Error("Pengaturan tidak valid.");
+  if (settings !== undefined) {
+    const ok =
+      isPlainObject(settings) &&
+      (settings.ttsRate === undefined || Number.isFinite(settings.ttsRate)) &&
+      (settings.dailyGoal === undefined || Number.isFinite(settings.dailyGoal)) &&
+      (settings.reminderTime === undefined || /^\d{2}:\d{2}$/.test(settings.reminderTime));
+    if (!ok) throw new Error("Pengaturan tidak valid.");
+  }
   if (srs !== undefined) {
     const ok =
       isPlainObject(srs) &&
       Object.values(srs).every(
-        (c) => isPlainObject(c) && Number.isFinite(c.ease) && Number.isFinite(c.interval) && isDateStr(c.due),
+        (c) => isPlainObject(c) && Number.isFinite(c.ease) && Number.isFinite(c.interval) && Number.isFinite(c.reps) && isDateStr(c.due),
       );
     if (!ok) throw new Error("Data SRS tidak valid.");
   }
-  if (quizHistory !== undefined && !Array.isArray(quizHistory)) throw new Error("Riwayat kuis tidak valid.");
+  if (
+    quizHistory !== undefined &&
+    !(
+      Array.isArray(quizHistory) &&
+      quizHistory.every(
+        (h) => isPlainObject(h) && typeof h.date === "string" && Number.isFinite(h.total) && Number.isFinite(h.correct),
+      )
+    )
+  ) {
+    throw new Error("Riwayat kuis tidak valid.");
+  }
   if (activity !== undefined) {
     const ok =
       isPlainObject(activity) && Object.entries(activity).every(([d, n]) => isDateStr(d) && Number.isFinite(n));

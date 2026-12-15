@@ -1,8 +1,8 @@
 // Satu tempat untuk URL situs. Ganti di sini (dan basePath di next.config.mjs) saat domain final ditentukan.
 export const SITE = {
   name: "Manabii",
-  baseUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "https://syahreza-satria.github.io/learn-japanese/",
-  githubUrl: "https://github.com/syahreza-satria/learn-japanese",
+  baseUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "https://syahreza-satria.github.io/manabii/",
+  githubUrl: "https://github.com/syahreza-satria/manabii",
 };
 
 // TTS online cadangan. Template URL dengan {text}; ganti lewat NEXT_PUBLIC_TTS_URL saat build

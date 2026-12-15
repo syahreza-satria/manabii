@@ -23,8 +23,8 @@ import {
 import { requestReminderPermission } from "@/lib/reminder";
 import { showToast } from "@/lib/toast";
 
-const SOURCE_LABELS = { hiragana: "Hiragana", katakana: "Katakana", vocab: "Kosakata" };
-const MODE_LABELS = { mc: "Pilihan ganda", mcr: "Romaji → kana", type: "Ketik" };
+const SOURCE_LABELS = { hiragana: "Hiragana", katakana: "Katakana", vocab: "Kosakata", kanji: "Kanji" };
+const MODE_LABELS = { mc: "Pilihan ganda", mcr: "Pilihan ganda (balik)", listen: "Mendengar", type: "Ketik" };
 const THEMES = [
   ["auto", "Otomatis"],
   ["light", "Terang"],

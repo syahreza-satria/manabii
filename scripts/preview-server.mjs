@@ -1,5 +1,5 @@
 // Server statis kecil untuk menguji hasil `npm run build` persis seperti di GitHub Pages:
-// melayani out/ di bawah basePath /learn-japanese, URL tanpa ekstensi, dan 404.html untuk path tak dikenal.
+// melayani out/ di bawah basePath /manabii, URL tanpa ekstensi, dan 404.html untuk path tak dikenal.
 // Pakai: node scripts/preview-server.mjs [port]
 import { createServer } from "node:http";
 import { gzipSync } from "node:zlib";
@@ -8,7 +8,7 @@ import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../out/", import.meta.url));
-const BASE = process.env.BASE_PATH ?? "/learn-japanese"; // "" = akar domain (mis. Vercel)
+const BASE = process.env.BASE_PATH ?? "/manabii"; // "" = akar domain (mis. Vercel)
 const port = Number(process.argv[2] ?? process.env.PORT ?? 3000);
 
 const TYPES = {

@@ -16,7 +16,7 @@ Terima kasih sudah membantu! Kontribusi paling berharga saat ini adalah **koreks
 npm install
 npm run dev            # http://localhost:3000
 npm run build          # static export ke out/ + precache service worker
-npm start              # pratinjau hasil build di /learn-japanese/
+npm start              # pratinjau hasil build di /manabii/
 npm run lint           # ESLint
 node --test            # tes logika murni & data
 node scripts/validate-data.mjs

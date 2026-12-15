@@ -29,5 +29,8 @@ const hash = createHash("sha1");
 for (const f of files) hash.update(f).update(readFileSync(join(out, f)));
 const version = hash.digest("hex").slice(0, 10);
 
+// Ubah byte sw.js tiap build agar browser memasang service worker baru (dan memperbarui cache offline).
+const swPath = join(out, "sw.js");
+writeFileSync(swPath, `${readFileSync(swPath, "utf8")}\n// build ${version}\n`);
 writeFileSync(join(out, "sw-manifest.json"), JSON.stringify({ version, files: all }) + "\n");
 console.log(`sw-manifest.json: ${all.length} berkas, versi ${version}`);

@@ -1,9 +1,9 @@
 // Static export. basePath menyesuaikan tempat hosting:
-//  - GitHub Pages (project site): /learn-japanese  (bawaan untuk build produksi)
+//  - GitHub Pages (project site): /manabii  (bawaan untuk build produksi)
 //  - Vercel / hosting di akar domain: kosong (terdeteksi otomatis lewat env VERCEL)
 //  - Paksa nilai lain lewat env BASE_PATH (gunakan "" untuk akar domain)
 const isProd = process.env.NODE_ENV === "production";
-const basePath = process.env.BASE_PATH ?? (process.env.VERCEL ? "" : isProd ? "/learn-japanese" : "");
+const basePath = process.env.BASE_PATH ?? (process.env.VERCEL ? "" : isProd ? "/manabii" : "");
 
 // URL publik situs untuk canonical/Open Graph/sitemap.
 const siteUrl =
