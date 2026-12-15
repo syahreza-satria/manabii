@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { Volume2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { speak } from "@/lib/speech";
+import { NO_VOICE_HINT, speak } from "@/lib/speech";
 import { cn } from "@/lib/utils/cn";
 import { hasOptions, type Draft, type PlayerExercise } from "./types";
 
@@ -22,6 +22,7 @@ const TYPE_LABEL: Record<PlayerExercise["type"], string> = {
 };
 
 function Prompt({ exercise }: { exercise: PlayerExercise }) {
+  const [noVoice, setNoVoice] = useState(false);
   const passage = exercise.type === "reading_comprehension";
   return (
     <div className="space-y-4">
@@ -31,8 +32,9 @@ function Prompt({ exercise }: { exercise: PlayerExercise }) {
         <p lang="ja" className={cn("rounded-2xl bg-muted p-5 text-center", passage ? "text-left text-lg leading-loose" : "font-serif-jp text-5xl leading-tight")}>{exercise.prompt_ja}</p>
       ) : null}
       {exercise.type === "listening" && exercise.audio_text ? (
-        <div className="flex justify-center">
-          <Button type="button" size="lg" variant="secondary" onClick={() => speak(exercise.audio_text!)} aria-label="Putar audio soal"><Volume2 /> Putar audio</Button>
+        <div className="flex flex-col items-center gap-2">
+          <Button type="button" size="lg" variant="secondary" onClick={() => { setNoVoice(false); speak(exercise.audio_text!, 0.9, () => setNoVoice(true)); }} aria-label="Putar audio soal"><Volume2 /> Putar audio</Button>
+          {noVoice ? <p role="status" className="text-center text-sm text-muted-foreground">{NO_VOICE_HINT}</p> : null}
         </div>
       ) : null}
     </div>
