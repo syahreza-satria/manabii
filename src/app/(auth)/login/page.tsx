@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Masuk", description: "Masuk ke akun 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; error?: string }> }) {
   const { next, error } = await searchParams;
   return (
-    <div className="space-y-6">
+    <div className="rise-in space-y-6">
       <div><h1 className="text-3xl font-extrabold">おかえり、Selamat datang kembali</h1><p className="mt-1 text-muted-foreground">Masuk untuk melanjutkan belajar.</p></div>
       {error ? <p role="alert" className="rounded-xl bg-danger/10 p-3 text-sm text-danger">Tautan masuk tidak valid atau sudah kedaluwarsa. Coba lagi.</p> : null}
       <LoginForm next={next} />

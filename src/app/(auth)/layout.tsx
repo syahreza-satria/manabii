@@ -1,6 +1,6 @@
 import { Logo } from "@/components/layout/logo";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
-import { HeroIllustration } from "@/components/layout/hero-illustration";
+import { AuthScene } from "@/components/layout/auth-scene";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -11,7 +11,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       </main>
       <aside className="relative hidden items-center justify-center bg-sakura/50 lg:flex" aria-hidden="true">
         <div className="seigaiha absolute inset-0 text-brand opacity-[0.08]" />
-        <HeroIllustration className="relative w-3/4 max-w-lg" />
+        <AuthScene />
       </aside>
     </div>
   );
