@@ -28,6 +28,6 @@ export function LessonRow({ lesson, courseSlug }: { lesson: PathLesson; courseSl
   return locked ? (
     <div className={cn(base, "opacity-60")} aria-disabled="true">{inner}</div>
   ) : (
-    <Link href={`/learn/${courseSlug}/${lesson.slug}`} className={cn(base, "hover:border-primary hover:bg-muted/60")}>{inner}</Link>
+    <Link href={`/learn/${courseSlug}/${lesson.slug}`} className={cn(base, "lift hover:bg-muted/60")}>{inner}</Link>
   );
 }

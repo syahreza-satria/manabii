@@ -80,9 +80,20 @@
 }
 
 @layer components {
+  .page-in { animation: page-in 0.28s ease-out; }
+  /* Kartu/tautan yang terasa "bisa ditekan": terangkat saat disorot, menekan saat diklik. */
+  .lift { transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease; }
+  .lift:hover { transform: translateY(-3px); box-shadow: 0 10px 24px -12px rgba(37, 37, 37, 0.3); border-color: var(--primary); }
+  .lift:active { transform: translateY(0) scale(0.99); box-shadow: none; }
+  @media (prefers-reduced-motion: reduce) { .lift:hover, .lift:active { transform: none; } }
   .seigaiha {
     background-image: radial-gradient(circle at 50% 100%, transparent 58%, currentColor 59%, currentColor 62%, transparent 63%),
       radial-gradient(circle at 50% 100%, transparent 38%, currentColor 39%, currentColor 42%, transparent 43%);
     background-size: 56px 28px;
   }
+}
+
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
 }

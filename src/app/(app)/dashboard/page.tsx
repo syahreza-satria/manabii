@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Award, BookOpen, CheckCircle2, Flame, Repeat, Target, Zap } from "lucide-react";
+import { StaggerGroup, StaggerItem } from "@/components/layout/stagger";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -61,21 +62,21 @@ export default async function DashboardPage() {
     <div className="space-y-8">
       <PageHeader title={`こんにちは、${profile.display_name}`} description={encouragement(goalPercent, profile.current_streak)} />
 
-      <section aria-label="Ringkasan" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <section aria-label="Ringkasan"><StaggerGroup className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {[
           { icon: Flame, label: "Streak harian", value: `${profile.current_streak} hari` },
           { icon: Zap, label: xpLevel.max ? `Level maksimum · ${profile.total_xp.toLocaleString("id-ID")} XP` : `${xpLevel.remaining.toLocaleString("id-ID")} XP lagi ke Level ${xpLevel.level + 1} · total ${profile.total_xp.toLocaleString("id-ID")} XP`, value: `Level ${xpLevel.level}`, bar: xpLevel.pct },
           { icon: CheckCircle2, label: "Pelajaran selesai", value: `${lessonsDone} / ${lessonsTotal}` },
           { icon: Award, label: "Level kemahiran", value: profile.proficiency_level === "beginner" ? "Pemula" : `JLPT ${profile.proficiency_level}` },
         ].map(({ icon: Icon, label, value, bar }: { icon: typeof Flame; label: string; value: string; bar?: number }) => (
-          <Card key={label} className="p-5">
+          <StaggerItem key={label}><Card className="h-full p-5">
             <Icon className="mb-2 size-5 text-brand" aria-hidden="true" />
             <p className="text-2xl font-extrabold">{value}</p>
             {bar != null ? <Progress value={bar} className="my-2 h-2" aria-label={`Progres ke level berikutnya: ${bar}%`} /> : null}
             <p className="text-sm text-muted-foreground">{label}</p>
-          </Card>
+          </Card></StaggerItem>
         ))}
-      </section>
+      </StaggerGroup></section>
 
       <div className="grid gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
@@ -136,7 +137,7 @@ export default async function DashboardPage() {
           <h2 id="rec" className="mb-3 text-xl font-bold">Rekomendasi pelajaran</h2>
           <div className="grid gap-3 sm:grid-cols-3">
             {recommended.map(({ l, c }) => (
-              <Link key={l.id} href={`/learn/${c.slug}/${l.slug}`} className="rounded-2xl border bg-card p-4 transition-colors hover:border-primary">
+              <Link key={l.id} href={`/learn/${c.slug}/${l.slug}`} className="lift rounded-2xl border bg-card p-4">
                 <Badge variant="sakura">{c.title}</Badge>
                 <p className="mt-2 font-bold">{l.title}</p>
                 <p className="text-sm text-muted-foreground">+{l.xp_reward} XP</p>

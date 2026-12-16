@@ -37,7 +37,7 @@ export default async function JlptPage() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         {jlpt.map((c) => (
           <Link key={c.id} href={`/learn/${c.slug}`}>
-            <Card className="h-full p-4 transition-colors hover:border-primary">
+            <Card className="lift h-full p-4">
               <p className="text-2xl font-extrabold">{c.slug.replace("jlpt-", "").toUpperCase()}</p>
               {c.total ? <><Progress className="mt-3" value={(c.completed / c.total) * 100} aria-label={`Progres ${c.title}`} /><p className="mt-1 text-xs text-muted-foreground">{c.completed}/{c.total} pelajaran</p></> : <Badge className="mt-3" variant="muted">Segera hadir</Badge>}
             </Card>
@@ -49,7 +49,7 @@ export default async function JlptPage() {
         <h2 id="n5" className="mb-4 text-xl font-bold">Latihan N5 per bagian</h2>
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {N5_SECTIONS.map(({ icon: Icon, title, text, href }) => (
-            <li key={title}><Link href={href}><Card className="flex h-full items-start gap-3 p-4 transition-colors hover:border-primary"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-sakura text-sakura-foreground"><Icon className="size-5" aria-hidden="true" /></span><div><p className="font-bold">{title}</p><p className="text-sm text-muted-foreground">{text}</p></div></Card></Link></li>
+            <li key={title}><Link href={href}><Card className="lift flex h-full items-start gap-3 p-4"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-sakura text-sakura-foreground"><Icon className="size-5" aria-hidden="true" /></span><div><p className="font-bold">{title}</p><p className="text-sm text-muted-foreground">{text}</p></div></Card></Link></li>
           ))}
         </ul>
       </section>

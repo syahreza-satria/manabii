@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Noto_Sans_JP, Noto_Serif_JP } from "next/font/google";
+import { RouteProgress } from "@/components/layout/route-progress";
 import { ThemeProvider } from "@/components/layout/theme-provider";
 import { SITE } from "@/lib/constants/site";
 import "./globals.css";
@@ -21,6 +22,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="id" suppressHydrationWarning className={`${inter.variable} ${notoSansJp.variable} ${notoSerifJp.variable}`}>
       <body className="min-h-dvh">
+        <RouteProgress />
         <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>

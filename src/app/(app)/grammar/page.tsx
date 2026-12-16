@@ -27,7 +27,7 @@ export default async function GrammarPage() {
                 <ul className="grid gap-3 sm:grid-cols-2">
                   {inLevel.filter((t) => t.category === cat).map((t) => (
                     <li key={t.slug}>
-                      <Link href={`/grammar/${t.slug}`}><Card className="p-4 transition-colors hover:border-primary"><p lang="ja" className="text-lg font-bold">{t.pattern}</p><p className="text-sm text-muted-foreground">{t.title}</p></Card></Link>
+                      <Link href={`/grammar/${t.slug}`}><Card className="lift p-4"><p lang="ja" className="text-lg font-bold">{t.pattern}</p><p className="text-sm text-muted-foreground">{t.title}</p></Card></Link>
                     </li>
                   ))}
                 </ul>
