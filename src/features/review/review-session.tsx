@@ -5,11 +5,12 @@ import { Trophy } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { ComboBadge, Confetti, CountUp } from "@/components/exercises/celebration";
+import { ComboBadge, Confetti, CountUp, StreakUp } from "@/components/exercises/celebration";
 import { Progress } from "@/components/ui/progress";
 import { FlipCard } from "@/components/vocabulary/flip-card";
 import { Furigana } from "@/components/vocabulary/furigana";
 import { SpeakButton } from "@/components/vocabulary/speak-button";
+import { streakIncreased } from "@/lib/learning/streak";
 import { sfx } from "@/lib/sfx";
 import { finishReviewAction, gradeReviewAction } from "./actions";
 
@@ -19,7 +20,7 @@ export interface ReviewCard {
 }
 const GRADES = [["Lupa", 0], ["Sulit", 1], ["Bisa", 2], ["Mudah", 3]] as const;
 
-export function ReviewSession({ cards }: { cards: ReviewCard[] }) {
+export function ReviewSession({ cards, streak }: { cards: ReviewCard[]; streak: number }) {
   const [queue, setQueue] = useState(cards);
   const [flipped, setFlipped] = useState(false);
   const [done, setDone] = useState(0);
@@ -29,6 +30,8 @@ export function ReviewSession({ cards }: { cards: ReviewCard[] }) {
   const [combo, setCombo] = useState(0);
   const [gain, setGain] = useState<{ n: number; xp: number } | null>(null);
   const total = cards.length;
+  const knownStreak = useRef(streak);
+  const [streakUp, setStreakUp] = useState<{ from: number; to: number } | null>(null);
   const [pending, start] = useTransition();
   const shownAt = useRef(0);
   const card = queue[0];
@@ -45,6 +48,12 @@ export function ReviewSession({ cards }: { cards: ReviewCard[] }) {
       setXp((x) => x + r.xp);
       if (value === 0) sfx.wrong(); else sfx.correct(combo + 1);
       setCombo((c) => (value === 0 ? 0 : c + 1));
+      if (streakIncreased(knownStreak.current, r.streak)) {
+        setStreakUp({ from: knownStreak.current, to: r.streak! });
+        sfx.streak();
+        window.setTimeout(() => setStreakUp(null), 3500);
+      }
+      if (r.streak != null) knownStreak.current = r.streak;
       if (r.xp > 0) setGain((g) => ({ n: (g?.n ?? 0) + 1, xp: r.xp }));
       setQueue((q) => { const [head, ...rest] = q; return value === 0 ? [...rest.slice(0, 3), head, ...rest.slice(3)] : rest; });
       if (value !== 0) setDone((d) => d + 1);
@@ -80,6 +89,7 @@ export function ReviewSession({ cards }: { cards: ReviewCard[] }) {
   }
   return (
     <div className="mx-auto max-w-xl space-y-5">
+      {streakUp ? <div className="pointer-events-none fixed inset-x-0 top-20 z-50"><StreakUp from={streakUp.from} to={streakUp.to} delay={0.05} /></div> : null}
       <div className="flex items-center justify-center gap-3 text-sm text-muted-foreground">
         <span>Sisa {queue.length} kartu · {done} selesai</span>
         <ComboBadge combo={combo} />

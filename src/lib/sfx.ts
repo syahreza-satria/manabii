@@ -93,6 +93,11 @@ export const sfx = {
   wrong: () => play([{ freq: 220, to: 130, dur: 0.28, type: "sawtooth", gain: 0.07 }]),
   /** Lulus / selesai: arpeggio naik. */
   complete: () => play([C5, C5 * semis(4), C5 * semis(7), C5 * 2].map((freq, i) => ({ freq, at: i * 0.11, dur: i === 3 ? 0.5 : 0.18, type: "triangle" as const, gain: 0.1 }))),
+  /** Streak naik: tiga nada menaik plus kilau di puncak. */
+  streak: () => play([
+    ...[7, 12, 16].map((n, i) => ({ freq: C5 * semis(n), at: i * 0.09, dur: 0.18, type: "triangle" as const, gain: 0.09 })),
+    { freq: 2093, at: 0.3, dur: 0.4, type: "sine" as const, gain: 0.05 },
+  ]),
   /** Belum lulus: tiga nada turun yang lembut. */
   fail: () => play([392, 330, 262].map((freq, i) => ({ freq, at: i * 0.16, dur: 0.22, type: "sine" as const, gain: 0.09 }))),
 };

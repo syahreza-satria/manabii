@@ -65,6 +65,33 @@ export function Stars({ earned }: { earned: number }) {
   );
 }
 
+/** Banner "Streak naik!": api bergoyang dan angka menggulung dari hari lama ke hari baru. */
+export function StreakUp({ from, to, delay = 0.9 }: { from: number; to: number; delay?: number }) {
+  const reduce = useReducedMotion();
+  return (
+    <motion.div role="status" aria-label={`Streak naik dari ${from} menjadi ${to} hari`}
+      initial={reduce ? false : { scale: 0.6, opacity: 0, y: 12 }} animate={{ scale: 1, opacity: 1, y: 0 }}
+      transition={{ type: "spring", stiffness: 300, damping: 16, delay: reduce ? 0 : delay }}
+      className="mx-auto flex w-fit items-center gap-3 rounded-2xl bg-orange-100 px-5 py-3 text-orange-800 dark:bg-orange-500/20 dark:text-orange-200">
+      <motion.span aria-hidden="true" animate={reduce ? undefined : { rotate: [0, -14, 14, -10, 10, 0], scale: [1, 1.3, 1.1, 1.3, 1] }} transition={{ duration: 0.9, delay: delay + 0.2 }}>
+        <Flame className="size-8 fill-orange-400 text-orange-500" />
+      </motion.span>
+      <span className="text-left">
+        <span className="block text-sm font-bold">Streak naik!</span>
+        <span aria-hidden="true" className="flex items-baseline gap-1.5 text-2xl font-extrabold">
+          <span className="inline-block h-8 overflow-hidden">
+            <motion.span className="flex flex-col" initial={{ y: reduce ? "-2rem" : 0 }} animate={{ y: "-2rem" }} transition={{ type: "spring", stiffness: 200, damping: 20, delay: reduce ? 0 : delay + 0.5 }}>
+              <span className="h-8 leading-8">{from}</span>
+              <span className="h-8 leading-8">{to}</span>
+            </motion.span>
+          </span>
+          <span className="text-sm font-semibold">hari</span>
+        </span>
+      </span>
+    </motion.div>
+  );
+}
+
 /** Lencana kombo jawaban benar beruntun; muncul mulai 2 beruntun dan "memantul" tiap bertambah. */
 export function ComboBadge({ combo }: { combo: number }) {
   const reduce = useReducedMotion();

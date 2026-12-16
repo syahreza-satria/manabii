@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { Flame, Zap } from "lucide-react";
+import { Zap } from "lucide-react";
 import { AppNav } from "@/components/layout/app-nav";
 import { Logo } from "@/components/layout/logo";
 import { BgmPlayer } from "@/components/layout/bgm-player";
 import { MusicToggle } from "@/components/layout/music-toggle";
+import { StreakBadge } from "@/components/layout/streak-badge";
 import { SoundToggle } from "@/components/layout/sound-toggle";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Button } from "@/components/ui/button";
@@ -24,7 +25,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b bg-background/85 px-4 backdrop-blur">
           <div className="lg:hidden"><Logo href="/dashboard" /></div>
           <div className="ml-auto flex items-center gap-2 text-sm font-bold">
-            <span className="inline-flex items-center gap-1 rounded-full bg-sakura px-3 py-1.5 text-sakura-foreground" title="Streak harian"><Flame className="size-4" aria-hidden="true" /><span className="sr-only">Streak:</span>{profile.current_streak}</span>
+            <StreakBadge value={profile.current_streak} />
             <span className="inline-flex items-center gap-1 rounded-full bg-muted px-3 py-1.5" title="Total XP"><Zap className="size-4 text-brand" aria-hidden="true" />{profile.total_xp.toLocaleString("id-ID")}<span className="sr-only"> XP</span></span>
             <MusicToggle />
             <SoundToggle />
