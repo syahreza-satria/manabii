@@ -3,13 +3,14 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { CheckCircle2, Clock, Trophy, XCircle } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
-import { Confetti, ComboBadge, CountUp, Stars, StreakUp, starsFor } from "@/components/exercises/celebration";
+import { Confetti, ComboBadge, CountUp, LevelUp, Stars, StreakUp, starsFor } from "@/components/exercises/celebration";
 import { ExerciseView } from "@/components/exercises/exercise-view";
 import type { Draft, PlayerExercise } from "@/components/exercises/types";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
+import { leveledUp, levelFromXp } from "@/lib/learning/level";
 import { streakIncreased } from "@/lib/learning/streak";
 import { sfx } from "@/lib/sfx";
 import { formatDuration } from "@/lib/utils/date";
@@ -38,6 +39,8 @@ export function LessonPlayer({ lesson, exercises }: { lesson: LessonInfo; exerci
   const startedAt = useRef(0);
   const streakBefore = useRef<number | null>(null);
   const [streakFrom, setStreakFrom] = useState<number | null>(null);
+  const xpBefore = useRef<number | null>(null);
+  const [xpFrom, setXpFrom] = useState<number | null>(null);
   const [remaining, setRemaining] = useState(lesson.time_limit_seconds ?? 0);
   const finishing = useRef(false);
   const exercise = exercises[index];
@@ -46,7 +49,7 @@ export function LessonPlayer({ lesson, exercises }: { lesson: LessonInfo; exerci
 
   const finish = useCallback(async (id: string) => {
     const res = await finishAttemptAction(id, (Date.now() - startedAt.current) / 1000);
-    if (res.ok) { setSummary(res.data); setPhase("done"); if (res.data.passed) sfx.complete(); else sfx.fail(); if (streakIncreased(streakBefore.current, res.data.streak)) window.setTimeout(() => sfx.streak(), 1400); } else setError(res.error);
+    if (res.ok) { setSummary(res.data); setPhase("done"); if (res.data.passed) sfx.complete(); else sfx.fail(); const lv = leveledUp(xpBefore.current, res.data.total_xp); if (lv) window.setTimeout(() => sfx.levelUp(), 1200); if (streakIncreased(streakBefore.current, res.data.streak)) window.setTimeout(() => sfx.streak(), lv ? 2600 : 1400); } else setError(res.error);
   }, []);
 
   // Ujian tiruan: waktu habis → soal yang belum dijawab dihitung salah, lalu selesai otomatis.
@@ -79,6 +82,8 @@ export function LessonPlayer({ lesson, exercises }: { lesson: LessonInfo; exerci
     startedAt.current = Date.now();
     streakBefore.current = res.data.streak;
     setStreakFrom(res.data.streak);
+    xpBefore.current = res.data.totalXp;
+    setXpFrom(res.data.totalXp);
     setAttemptId(res.data.attemptId);
     setPhase("play");
   });
@@ -139,6 +144,7 @@ export function LessonPlayer({ lesson, exercises }: { lesson: LessonInfo; exerci
               <motion.div key={k} initial={reduce ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: reduce ? 0 : 0.6 + i * 0.12 }} className="rounded-2xl bg-muted p-3"><dd className="text-2xl font-extrabold">{v}</dd><dt className="text-xs text-muted-foreground">{k}</dt></motion.div>
             ))}
           </dl>
+          {xpFrom != null && summary.total_xp != null && leveledUp(xpFrom, summary.total_xp) ? <LevelUp from={levelFromXp(xpFrom).level} to={levelFromXp(summary.total_xp).level} /> : null}
           {streakFrom != null && summary.streak != null && streakIncreased(streakFrom, summary.streak) ? <StreakUp from={streakFrom} to={summary.streak} /> : null}
           {summary.achievements.length ? <p className="rounded-2xl bg-sakura p-3 font-semibold text-sakura-foreground">Pencapaian baru: {summary.achievements.join(", ")}</p> : null}
           <div className="flex flex-wrap justify-center gap-3">

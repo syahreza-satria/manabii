@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { Zap } from "lucide-react";
 import { AppNav } from "@/components/layout/app-nav";
 import { Logo } from "@/components/layout/logo";
 import { BgmPlayer } from "@/components/layout/bgm-player";
 import { MusicToggle } from "@/components/layout/music-toggle";
+import { XpBadge } from "@/components/layout/xp-badge";
 import { StreakBadge } from "@/components/layout/streak-badge";
 import { SoundToggle } from "@/components/layout/sound-toggle";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
@@ -26,7 +26,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <div className="lg:hidden"><Logo href="/dashboard" /></div>
           <div className="ml-auto flex items-center gap-2 text-sm font-bold">
             <StreakBadge value={profile.current_streak} />
-            <span className="inline-flex items-center gap-1 rounded-full bg-muted px-3 py-1.5" title="Total XP"><Zap className="size-4 text-brand" aria-hidden="true" />{profile.total_xp.toLocaleString("id-ID")}<span className="sr-only"> XP</span></span>
+            <XpBadge value={profile.total_xp} />
             <MusicToggle />
             <SoundToggle />
             <ThemeToggle />

@@ -16,6 +16,8 @@ Hosting: Vercel (butuh server; **tidak bisa** GitHub Pages).
 6. Teks UI berbahasa Indonesia; nama berkas/variabel/komentar kode berbahasa Inggris atau Indonesia singkat seperti kode yang ada. Teks Jepang dibungkus `lang="ja"`.
 7. Perubahan skema = migrasi baru di `supabase/migrations/` (jangan ubah migrasi yang sudah diterapkan di lingkungan nyata). Tambah/ubah tes di `tests/db.test.ts` untuk setiap perubahan fungsi/RLS.
 
+**Level XP** (Lv 1–50) dihitung murni dari `profiles.total_xp` di `src/lib/learning/level.ts` (ambang kumulatif 25·n·(n−1)); tidak ada kolom database. Beda dengan "level kemahiran" (`proficiency_level`, pilihan pengguna).
+
 ## Struktur
 ```
 src/app/(marketing)  landing, privacy, terms     src/features/*   logika per domain (actions.ts = Server Actions)

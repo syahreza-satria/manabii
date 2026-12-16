@@ -10,6 +10,7 @@ import { SpeakButton } from "@/components/vocabulary/speak-button";
 import { Furigana } from "@/components/vocabulary/furigana";
 import { getAchievements, getActivity } from "@/features/gamification/queries";
 import { getPath } from "@/features/learning/queries";
+import { levelFromXp } from "@/lib/learning/level";
 import { requireUser } from "@/lib/auth/session";
 import { nextAvailable } from "@/lib/learning/path";
 import { todayIn } from "@/lib/utils/date";
@@ -45,6 +46,7 @@ export default async function DashboardPage() {
 
   const todayRow = activity.find((a) => a.activity_date === today);
   const minutes = Math.floor((todayRow?.seconds ?? 0) / 60);
+  const xpLevel = levelFromXp(profile.total_xp);
   const goalPercent = Math.min(100, Math.round((minutes / profile.daily_goal_minutes) * 100));
   const lessonsTotal = path.reduce((s, c) => s + c.total, 0);
   const lessonsDone = path.reduce((s, c) => s + c.completed, 0);
@@ -62,13 +64,14 @@ export default async function DashboardPage() {
       <section aria-label="Ringkasan" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {[
           { icon: Flame, label: "Streak harian", value: `${profile.current_streak} hari` },
-          { icon: Zap, label: "Total XP", value: profile.total_xp.toLocaleString("id-ID") },
+          { icon: Zap, label: xpLevel.max ? `Level maksimum · ${profile.total_xp.toLocaleString("id-ID")} XP` : `${xpLevel.remaining.toLocaleString("id-ID")} XP lagi ke Level ${xpLevel.level + 1} · total ${profile.total_xp.toLocaleString("id-ID")} XP`, value: `Level ${xpLevel.level}`, bar: xpLevel.pct },
           { icon: CheckCircle2, label: "Pelajaran selesai", value: `${lessonsDone} / ${lessonsTotal}` },
-          { icon: Award, label: "Level saat ini", value: profile.proficiency_level === "beginner" ? "Pemula" : `JLPT ${profile.proficiency_level}` },
-        ].map(({ icon: Icon, label, value }) => (
+          { icon: Award, label: "Level kemahiran", value: profile.proficiency_level === "beginner" ? "Pemula" : `JLPT ${profile.proficiency_level}` },
+        ].map(({ icon: Icon, label, value, bar }: { icon: typeof Flame; label: string; value: string; bar?: number }) => (
           <Card key={label} className="p-5">
             <Icon className="mb-2 size-5 text-brand" aria-hidden="true" />
             <p className="text-2xl font-extrabold">{value}</p>
+            {bar != null ? <Progress value={bar} className="my-2 h-2" aria-label={`Progres ke level berikutnya: ${bar}%`} /> : null}
             <p className="text-sm text-muted-foreground">{label}</p>
           </Card>
         ))}

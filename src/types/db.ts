@@ -54,5 +54,5 @@ export interface Achievement { id: string; code: string; name: string; descripti
 export interface DailyActivity { activity_date: string; xp: number; seconds: number; lessons_completed: number; exercises_total: number; exercises_correct: number; reviews: number }
 
 export interface AnswerResult { is_correct: boolean; correct_answer: string | null; explanation: string }
-export type LessonOutcome = LessonResult & { streak: number | null };
+export type LessonOutcome = LessonResult & { streak: number | null; total_xp: number | null };
 export interface LessonResult { xp: number; accuracy: number; correct: number; total: number; seconds: number; passed: boolean; first_completion: boolean; achievements: string[] }

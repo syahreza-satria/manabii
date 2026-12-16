@@ -42,7 +42,7 @@ export default async function ReviewPage() {
     <div className="space-y-6">
       <PageHeader ja="復習" title="Review" description="Pengulangan berjarak: kartu yang sulit muncul lebih sering, yang mudah makin jarang." />
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-5">{stats.map(([label, n]) => <li key={label}><Card className="p-4"><p className="text-2xl font-extrabold">{n}</p><p className="text-xs text-muted-foreground">{label}</p></Card></li>)}</ul>
-      {cards.length ? <ReviewSession cards={cards} streak={profile.current_streak} /> : (
+      {cards.length ? <ReviewSession cards={cards} streak={profile.current_streak} totalXp={profile.total_xp} /> : (
         <EmptyState title={rows.length ? "Tidak ada kartu jatuh tempo" : "Belum ada kartu review"} description={rows.length ? "Kembali lagi besok, atau tambahkan kata baru." : "Tambahkan kosakata atau kanji ke review dari halaman Kosakata dan Latihan Kanji."}
           action={<div className="flex gap-2"><Button asChild><Link href="/vocabulary">Ke Kosakata</Link></Button><Button asChild variant="outline"><Link href="/practice/kanji">Ke Kanji</Link></Button></div>} />
       )}

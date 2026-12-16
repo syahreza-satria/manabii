@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { Flame, Star } from "lucide-react";
+import { Flame, Sparkles, Star } from "lucide-react";
 import { animate, motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils/cn";
 
@@ -62,6 +62,40 @@ export function Stars({ earned }: { earned: number }) {
         </motion.span>
       ))}
     </div>
+  );
+}
+
+/** Banner "Level naik!": lencana berpendar, angka level menggulung, dan percikan menyebar. */
+export function LevelUp({ from, to, delay = 0.6 }: { from: number; to: number; delay?: number }) {
+  const reduce = useReducedMotion();
+  return (
+    <motion.div role="status" aria-label={`Level naik dari ${from} menjadi ${to}`}
+      initial={reduce ? false : { scale: 0.5, opacity: 0, y: 16 }} animate={{ scale: 1, opacity: 1, y: 0 }}
+      transition={{ type: "spring", stiffness: 260, damping: 14, delay: reduce ? 0 : delay }}
+      className="relative mx-auto flex w-fit items-center gap-4 overflow-hidden rounded-2xl bg-gradient-to-r from-amber-100 to-sakura px-6 py-4 text-amber-900 dark:from-amber-500/25 dark:to-pink-500/20 dark:text-amber-100">
+      {reduce ? null : (
+        <motion.span aria-hidden="true" className="pointer-events-none absolute -left-8 top-1/2 size-24 -translate-y-1/2 rounded-full bg-amber-300/50 blur-2xl"
+          animate={{ opacity: [0.3, 0.9, 0.3], scale: [1, 1.3, 1] }} transition={{ duration: 2, repeat: Infinity, delay }} />
+      )}
+      <motion.span aria-hidden="true" className="relative grid size-16 shrink-0 place-items-center rounded-full bg-amber-400 text-amber-950 shadow-lg"
+        animate={reduce ? undefined : { scale: [1, 1.25, 1], rotate: [0, -10, 10, 0] }} transition={{ duration: 0.8, delay: delay + 0.5 }}>
+        <Sparkles className="absolute -right-1 -top-1 size-5 text-amber-500" />
+        <span className="flex flex-col items-center leading-none">
+          <span className="text-[10px] font-bold uppercase tracking-wide">Lv</span>
+          <span className="inline-block h-7 overflow-hidden text-2xl font-extrabold">
+            <motion.span className="flex flex-col" initial={{ y: reduce ? "-1.75rem" : 0 }} animate={{ y: "-1.75rem" }}
+              transition={{ type: "spring", stiffness: 200, damping: 18, delay: reduce ? 0 : delay + 0.6 }}>
+              <span className="h-7 leading-7">{from}</span>
+              <span className="h-7 leading-7">{to}</span>
+            </motion.span>
+          </span>
+        </span>
+      </motion.span>
+      <span className="relative text-left">
+        <span className="block text-lg font-extrabold">Level naik!</span>
+        <span className="block text-sm">Kamu sekarang Level {to}. Terus semangat!</span>
+      </span>
+    </motion.div>
   );
 }
 

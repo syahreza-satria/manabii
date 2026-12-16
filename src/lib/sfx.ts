@@ -98,6 +98,11 @@ export const sfx = {
     ...[7, 12, 16].map((n, i) => ({ freq: C5 * semis(n), at: i * 0.09, dur: 0.18, type: "triangle" as const, gain: 0.09 })),
     { freq: 2093, at: 0.3, dur: 0.4, type: "sine" as const, gain: 0.05 },
   ]),
+  /** Level naik: fanfare — arpeggio naik lalu akor penuh yang bertahan. */
+  levelUp: () => play([
+    ...[0, 4, 7, 12].map((n, i) => ({ freq: C5 * semis(n), at: i * 0.1, dur: 0.2, type: "triangle" as const, gain: 0.1 })),
+    ...[12, 16, 19, 24].map((n) => ({ freq: C5 * semis(n), at: 0.45, dur: 0.9, type: "triangle" as const, gain: 0.07 })),
+  ]),
   /** Belum lulus: tiga nada turun yang lembut. */
   fail: () => play([392, 330, 262].map((freq, i) => ({ freq, at: i * 0.16, dur: 0.22, type: "sine" as const, gain: 0.09 }))),
 };
